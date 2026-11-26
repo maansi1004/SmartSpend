@@ -1,0 +1,41 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Local database
+*.db
+
+# VS Code
+.vscode/
+
+# Other IDE files
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Testing/cache
+.pytest_cache/
+.coverage
+# Trained model artifacts (regenerated locally; never commit pickles)
+models/*.joblib
+
+# Personal financial data (never commit)
+statements/
+ml/data/real_*.csv
+
+# Build output
+build/
+dist/
+*.spec
