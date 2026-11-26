@@ -586,7 +586,7 @@ def main():
     emit("- Transactions are synthetic, so absolute numbers will differ on real data. The comparisons are fair "
          "because every method sees identical data.")
     emit("- The classifier's test set was written by hand, separately from the training set. The app also "
-         "reports accuracy on the user's own most recent entries when retraining (needs 30+ entries).")
+         "reports accuracy on the user's own most recent entries when retraining (needs 100+ entries).")
     emit("- The forecast range is too narrow: P10–P90 covers roughly 65–72% of outcomes instead of 80%, and "
          "resampling whole weeks did not fix it.")
     emit("- Merchant clustering and week patterns are evaluated on generated data with planted ground truth; "

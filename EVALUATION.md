@@ -187,7 +187,7 @@ Test statements (seeds [1, 2, 3, 4, 5]):
 
 ## Limitations
 - Transactions are synthetic, so absolute numbers will differ on real data. The comparisons are fair because every method sees identical data.
-- The classifier's test set was written by hand, separately from the training set. The app also reports accuracy on the user's own most recent entries when retraining (needs 30+ entries).
+- The classifier's test set was written by hand, separately from the training set. The app also reports accuracy on the user's own most recent entries when retraining (needs 100+ entries).
 - The forecast range is too narrow: P10–P90 covers roughly 65–72% of outcomes instead of 80%, and resampling whole weeks did not fix it.
 - Merchant clustering and week patterns are evaluated on generated data with planted ground truth; they show the methods can recover known structure, not that they will on every real statement.
 - Injected anomalies are large overspends, the type the detector targets. Subtler fraud patterns (many small charges, unusual times) are not covered.

@@ -22,6 +22,7 @@ from services.statement_import import (StatementError, guess_payment_method, par
                                        remove_already_imported, summarise)
 
 BG, CARD, MUTED, TEXT = "#0F172A", "#1E293B", "#94A3B8", "#F8FAFC"
+LOW_CONFIDENCE = 40.0   # below this, the guess is not shown as the highlighted default
 
 
 class StatementImportDialog(ctk.CTkToplevel):
@@ -160,15 +161,19 @@ class StatementImportDialog(ctk.CTkToplevel):
                      font=ctk.CTkFont(size=12), text_color="#CBD5E1").pack(anchor="w", padx=20)
         unsure = (f"; unsure about {q['unsure_rows']} of {q['rows']}"
                   if 0 < q["unsure_rows"] < q["rows"] else "")
-        ctk.CTkLabel(self.body, text=f"My guess: {q['guess']} ({q['confidence']:.0f}% sure{unsure})",
+        confident = q["confidence"] >= LOW_CONFIDENCE
+        guess_text = (f"My guess: {q['guess']} ({q['confidence']:.0f}% sure{unsure})" if confident
+                      else f"I'm not sure ({q['confidence']:.0f}%). Pick one:")
+        ctk.CTkLabel(self.body, text=guess_text,
                      font=ctk.CTkFont(size=13, weight="bold"), text_color="#FBBF24").pack(anchor="w", padx=20,
                                                                                          pady=(8, 10))
 
         sugg = ctk.CTkFrame(self.body, fg_color="transparent")
         sugg.pack(anchor="w", padx=20)
         for i, cat in enumerate(q["suggestions"]):
-            ctk.CTkButton(sugg, text=cat, height=34, fg_color="#2563EB" if i == 0 else "#334155",
-                          hover_color="#1D4ED8" if i == 0 else "#475569",
+            primary = i == 0 and confident   # never push a low-confidence guess as the default answer
+            ctk.CTkButton(sugg, text=cat, height=34, fg_color="#2563EB" if primary else "#334155",
+                          hover_color="#1D4ED8" if primary else "#475569",
                           command=lambda c=cat: self._answer(q["merchant"], c)).pack(side="left", padx=(0, 8))
 
         other = ctk.CTkFrame(self.body, fg_color="transparent")

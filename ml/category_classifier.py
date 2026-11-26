@@ -35,6 +35,7 @@ from ml.text_utils import normalize_text
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 MODEL_SCHEMA_VERSION = 4
+MIN_ROWS_FOR_HOLDOUT = 100   # below this a 20% holdout is too small to report
 USER_SAMPLE_WEIGHT = 1.0  # weight of the user's own labels; 1 beat 3 in simulated imports (ml.evaluate)
 
 # Training files in ml/data/ and how much each example counts. Optional files are used
@@ -200,9 +201,10 @@ class CategoryClassifier:
         category was the model's own unreviewed guess (label_source = 'model') are excluded
         too: learning from its own guesses would only reinforce its mistakes.
 
-        If the user has >= 30 labelled rows, accuracy is first measured on their most
+        If the user has >= 100 labelled rows, accuracy is first measured on their most
         recent 20% (a time-based holdout the model has not seen), then the model is
-        refit on everything.
+        refit on everything. With fewer rows the holdout is too small to mean anything
+        (one unseen merchant in 9 rows swings the score by 30+ points).
         """
         rows = db.fetch_all("""
             SELECT title, notes, category, date FROM expenses
@@ -215,7 +217,7 @@ class CategoryClassifier:
 
         holdout_accuracy = None
         holdout_size = 0
-        if len(rows) >= 30:
+        if len(rows) >= MIN_ROWS_FOR_HOLDOUT:
             cut = int(len(rows) * (1 - holdout_fraction))
             model = self._fit(texts[:cut], labels[:cut])
             previous, self.pipeline = self.pipeline, model

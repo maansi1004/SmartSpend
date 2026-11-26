@@ -28,7 +28,9 @@ SmartSpend/
 ├── config.py                     # Global app settings, paths, INR currency defaults, theme palette
 ├── build_exe.ps1                 # Builds the Windows app with PyInstaller
 ├── EVALUATION.md                 # Generated model evaluation report (python -m ml.evaluate)
-├── main.py                       # Application entrypoint & CLI controller (--test-launch, --load-demo, etc.)
+├── main.py                       # Desktop app entrypoint & CLI controller (--test-launch, --load-demo, etc.)
+├── streamlit_app.py              # Web version (Streamlit), same ML/services code
+├── .streamlit/config.toml        # Web theme and upload limit
 ├── requirements.txt              # Production Python package dependencies
 ├── README.md                     # Complete project documentation & viva/presentation guide
 │
@@ -100,7 +102,8 @@ SmartSpend/
 | File | Purpose |
 |---|---|
 | [`config.py`](config.py) | Defines runtime file paths, supported currencies (`₹`, `$`, `€`, `£`, etc.), categories with icons and colors, theme palettes, and ML hyperparameters. |
-| [`main.py`](main.py) | Application entrypoint. Bootstraps SQLite database, processes CLI flags (`--test-launch`, `--load-demo`, `--clear-demo`), and starts the CustomTkinter event loop. |
+| [`streamlit_app.py`](streamlit_app.py) | Web version: per-visitor temporary database with demo data; dashboard, expenses, statement import, AI insights and the evaluation report. |
+| [`main.py`](main.py) | Desktop application entrypoint. Bootstraps SQLite database, processes CLI flags (`--test-launch`, `--load-demo`, `--clear-demo`), and starts the CustomTkinter event loop. |
 | [`requirements.txt`](requirements.txt) | Lists required Python libraries (`customtkinter`, `scikit-learn`, `pandas`, `matplotlib`, `reportlab`, etc.). |
 | [`database/db_manager.py`](database/db_manager.py) | Opens SQLite connections, applies small schema migrations (e.g. the `label_source` column), and manages the tables (`expenses`, `categories`, `budgets`, `savings_goals`, `goal_contributions`, `recurring_expenses`, `settings`), foreign keys, and indexes. |
 | [`database/seed_data.py`](database/seed_data.py) | Generates 180 days of realistic Indian market demo records (330+ transactions) with `is_demo=1`. Provides clean `clear_demo_data()` leaving user data intact. |
@@ -134,6 +137,16 @@ SmartSpend/
 | [`tests/test_database.py`](tests/test_database.py) | Automated unit tests for database tables, default categories, and strict `is_demo=1` isolation. |
 | [`tests/test_ml_models.py`](tests/test_ml_models.py) | Unit tests for the classifier, anomaly detector, forecaster, recurring detection, merchant clustering, week patterns, statement parsing and active learning. |
 | [`tests/test_services.py`](tests/test_services.py) | Automated unit tests for expense CRUD, budget calculations, savings goal deposits, subscriptions, and settings. |
+
+---
+
+## Live Web Demo
+
+Try it in the browser: **https://<your-app-name>.streamlit.app** (sample data only; each visitor gets a private demo that resets when the tab closes).
+
+The web version (`streamlit_app.py`) reuses the same ML and services code as the desktop app: dashboard, expenses with live category suggestions, statement import with active learning, and all AI insights. Don't upload real bank statements to the public demo; the desktop app keeps your data on your own computer.
+
+Run it locally: `streamlit run streamlit_app.py`
 
 ---
 
@@ -230,7 +243,7 @@ Settings are chosen on validation data; test data is only used for reporting.
 - **Model**: word (1–2 gram) + character (2–5 gram) TF-IDF → Multinomial Naive Bayes (alpha 0.1). Character n-grams handle spelling variants and unseen merchants.
 - **Data**: 494 labelled examples (38 per category) in `ml/data/category_train.csv`; evaluated on 130 separately written examples in `ml/data/category_test.csv`.
 - **Confidence threshold**: a suggestion is shown only at ≥ 60% confidence (chosen on cross-validation).
-- **Personalisation**: "↻ Retrain on DB" adds your own labelled expenses (demo rows and unreviewed model guesses excluded) and reports accuracy on your most recent 20% before refitting.
+- **Personalisation**: "↻ Retrain on DB" adds your own labelled expenses (demo rows and unreviewed model guesses excluded) and, once you have 100+ labelled entries, reports accuracy on your most recent 20% before refitting.
 
 **Algorithm comparison** (same features and data; selection by training-set cross-validation):
 
@@ -316,6 +329,7 @@ The four linear models tie on accuracy; Naive Bayes is kept because its confiden
 - **reportlab (>=4.0.0)**: PDF generation engine
 - **joblib (>=1.3.0)**: Model persistence
 - **openpyxl (>=3.1.0)** & **xlrd (>=2.0.1)**: Reading Excel (.xlsx / .xls) bank statements
+- **streamlit (>=1.36.0)**: Web version
 
 ### Limitations
 1. **Local Desktop Only**: Designed as a standalone desktop application for Windows. It does not synchronize over cloud servers (a design choice ensuring 100% data privacy and zero hosting fees).
